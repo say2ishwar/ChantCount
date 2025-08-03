@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nam Jap Tally Counter</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            z-index: -1;
+        }
+        
+        h1 {
+            color: #fff;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            letter-spacing: 1px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 25%;
+            width: 50%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent);
+        }
+        
+        .subtitle {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.3rem;
+            margin: 20px 0 40px;
+            font-style: italic;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .counter-display {
+            font-size: 8rem;
+            font-weight: 700;
+            color: #fff;
+            margin: 20px 0;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .counter-display::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.05), transparent);
+            z-index: -1;
+        }
+        
+        .counter-animate {
+            transform: scale(1.1);
+            text-shadow: 0 0 25px #ffd700;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .btn {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 3rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:hover::after {
+            opacity: 1;
+        }
+        
+        .btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+        
+        #increment {
+            background: rgba(40, 167, 69, 0.2);
+        }
+        
+        #increment:hover {
+            background: rgba(40, 167, 69, 0.3);
+        }
+        
+        #decrement {
+            background: rgba(220, 53, 69, 0.2);
+        }
+        
+        #decrement:hover {
+            background: rgba(220, 53, 69, 0.3);
+        }
+        
+        .reset-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 14px 40px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 20px auto;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            letter-spacing: 1px;
+            display: block;
+            max-width: 300px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .reset-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
+        }
+        
+        .reset-btn:active {
+            transform: translateY(0);
+        }
+        
+        .history {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 40px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .history h3 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            text-align: center;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .history h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 30%;
+            width: 40%;
+            height: 2px;
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .history-list {
+            text-align: left;
+            color: rgba(255, 255, 255, 0.85);
+        }
+        
+        .history-item {
+            padding: 12px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+        
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+        
+        .history-item i {
+            margin-right: 12px;
+            font-size: 1.1rem;
+            width: 25px;
+            text-align: center;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+            line-height: 1.6;
+            font-style: italic;
+        }
+        
+        @media (max-width: 500px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .counter-display {
+                font-size: 6rem;
+            }
+            
+            .btn {
+                width: 80px;
+                height: 80px;
+                font-size: 2.5rem;
+            }
+            
+            .reset-btn {
+                padding: 12px 30px;
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Nam Jap Counter</h1>
+        <p class="subtitle">Count your mantras with devotion and focus</p>
+        
+        <div class="counter-display" id="counter">0</div>
+        
+        <div class="controls">
+            <button class="btn" id="decrement">
+                <i class="fas fa-minus"></i>
+            </button>
+            <button class="btn" id="increment">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+        
+        <button class="reset-btn" id="reset">
+            <i class="fas fa-sync-alt"></i> Reset Counter
+        </button>
+        
+        <div class="history">
+            <h3>Recent Activity</h3>
+            <div class="history-list" id="history">
+                <div class="history-item"><i class="fas fa-info-circle"></i> Counter initialized</div>
+            </div>
+        </div>
+        
+        <p class="footer">"The repetition of the divine name is the only effective way to still the mind in this age."<br> - Sri Ramana Maharshi</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const counterElement = document.getElementById('counter');
+            const incrementBtn = document.getElementById('increment');
+            const decrementBtn = document.getElementById('decrement');
+            const resetBtn = document.getElementById('reset');
+            const historyElement = document.getElementById('history');
+            
+            // Initialize count
+            let count = 0;
+            
+            // Update counter display
+            function updateCounter() {
+                counterElement.textContent = count;
+                
+                // Add animation
+                counterElement.classList.add('counter-animate');
+                setTimeout(() => {
+                    counterElement.classList.remove('counter-animate');
+                }, 300);
+            }
+            
+            // Add history entry
+            function addHistoryEntry(action) {
+                const now = new Date();
+                const timestamp = now.toLocaleTimeString();
+                
+                const entryTypes = {
+                    '+1': {icon: 'fa-plus-circle', color: '#4CAF50', text: 'Incremented'},
+                    '-1': {icon: 'fa-minus-circle', color: '#F44336', text: 'Decremented'},
+                    'reset': {icon: 'fa-sync', color: '#FFC107', text: 'Reset counter'}
+                };
+                
+                const entry = document.createElement('div');
+                entry.className = 'history-item';
+                
+                let entryText = '';
+                let icon = '';
+                let color = '#2196F3';
+                
+                if (action === '+1') {
+                    entryText = `${entryTypes['+1'].text} to ${count}`;
+                    icon = entryTypes['+1'].icon;
+                    color = entryTypes['+1'].color;
+                } else if (action === '-1') {
+                    entryText = `${entryTypes['-1'].text} to ${count}`;
+                    icon = entryTypes['-1'].icon;
+                    color = entryTypes['-1'].color;
+                } else if (action === 'reset') {
+                    entryText = action;
+                    icon = entryTypes['reset'].icon;
+                    color = entryTypes['reset'].color;
+                }
+                
+                entry.innerHTML = `
+                    <i class="fas ${icon}" style="color: ${color};"></i>
+                    <span>${timestamp} - ${entryText}</span>
+                `;
+                
+                // Add to top of history
+                historyElement.insertBefore(entry, historyElement.firstChild);
+                
+                // Limit to 10 entries
+                if (historyElement.children.length > 10) {
+                    historyElement.removeChild(historyElement.lastChild);
+                }
+            }
+            
+            // Event listeners with proper functionality
+            incrementBtn.addEventListener('click', function() {
+                count++;
+                updateCounter();
+                addHistoryEntry('+1');
+            });
+            
+            decrementBtn.addEventListener('click', function() {
+                if (count > 0) {
+                    count--;
+                    updateCounter();
+                    addHistoryEntry('-1');
+                }
+            });
+            
+            resetBtn.addEventListener('click', function() {
+                if (count > 0) {
+                    if (confirm("Are you sure you want to reset your count?")) {
+                        count = 0;
+                        updateCounter();
+                        addHistoryEntry('reset');
+                    }
+                }
+            });
+            
+            // Keyboard support
+            document.addEventListener('keydown', function(e) {
+                if (e.key === '+' || e.key === 'ArrowUp' || e.key === ' ') {
+                    incrementBtn.click();
+                    incrementBtn.style.transform = 'translateY(0) scale(0.95)';
+                } else if (e.key === '-' || e.key === 'ArrowDown') {
+                    decrementBtn.click();
+                    decrementBtn.style.transform = 'translateY(0) scale(0.95)';
+                } else if (e.key === 'r' || e.key === 'R') {
+                    resetBtn.click();
+                }
+            });
+            
+            document.addEventListener('keyup', function() {
+                incrementBtn.style.transform = '';
+                decrementBtn.style.transform = '';
+            });
+            
+            // Initialize
+            updateCounter();
+        });
+    </script>
+</body>
+</html>
